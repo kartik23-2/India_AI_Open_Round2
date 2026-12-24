@@ -1,0 +1,26 @@
+# Raw dataset (downloaded reproducibly via scripts/download_data.py)
+1797833337810-zippto_night_owl_v1.1/
+data/raw/
+*.zip
+
+# Local DuckDB warehouse (rebuilt via scripts/build_warehouse.py)
+data/zippto.duckdb
+data/zippto.duckdb.wal
+
+# Python / Jupyter / pytest
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets & local config
+.streamlit/secrets.toml
+.env
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
