@@ -13,7 +13,7 @@
 | **1-Page CFO Decision Memo (PDF)** | [report/Zippto_CFO_Memo.pdf](report/Zippto_CFO_Memo.pdf) · [Markdown](report/cfo_memo.md) |
 | **Full Analytical Report (PDF)** | [report/Zippto_Night_Owl_Report.pdf](report/Zippto_Night_Owl_Report.pdf) · [Markdown](report/full_report.md) |
 | **12 Business Questions Answer Table + SQL** | [report/answer_table.md](report/answer_table.md) · [sql/03_business_questions.sql](sql/03_business_questions.sql) |
-| **Interactive Dashboard (Streamlit)** | `app/app.py` *(deploying to Streamlit Community Cloud — link added after deploy)* |
+| **Interactive Dashboard (Streamlit)** | [india-ai-open.streamlit.app](https://india-ai-open.streamlit.app/) · [app/app.py](app/app.py) |
 | **Executed Narrative Notebook** | [notebooks/zippto_analysis.ipynb](notebooks/zippto_analysis.ipynb) |
 | **AI Judgment Log (M7)** | [report/ai_judgment_log.md](report/ai_judgment_log.md) |
 | **Walkthrough Defense Cheat-Sheet** | [report/walkthrough_prep.md](report/walkthrough_prep.md) |
