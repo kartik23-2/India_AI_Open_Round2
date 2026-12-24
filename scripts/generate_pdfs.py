@@ -256,6 +256,7 @@ def build_full_report_pdf(res: dict) -> Path:
         Paragraph(
             "<b>Dataset:</b> zippto_night_owl_v1.1 (3 Aug – 22 Nov 2026 IST; launch: 28 Sep 2026, 00:00 IST)<br/>"
             "<b>Repository:</b> https://github.com/kartik23-2/India_AI_Open_Round2<br/>"
+            "<b>Live Dashboard:</b> https://india-ai-open.streamlit.app/<br/>"
             "<b>Verification:</b> DuckDB SQL pipeline independently reconciled against pure pandas (pytest: 2/2 passed)<br/>"
             "<b>Date:</b> 24 December 2026",
             s_body,
@@ -277,6 +278,78 @@ def build_full_report_pdf(res: dict) -> Path:
         ),
         PageBreak(),
     ]
+
+    # Embedded M6 — 1-Page CFO Decision Memo (so one public Report link contains everything)
+    s_memo_cell = ParagraphStyle("mcell", fontName="Helvetica", fontSize=7.4, textColor=C_NAVY, leading=9.5)
+    s_memo_cell_b = ParagraphStyle("mcellb", fontName="Helvetica-Bold", fontSize=7.4, textColor=colors.white, leading=9.5)
+    story.extend([
+        Paragraph("EXECUTIVE BRIEF · M6 — 1-PAGE CFO DECISION MEMO", s_tag),
+        Paragraph("CFO Memo: End Free Delivery & Consolidate HYD/GUR Night Stores", s_h1),
+        Paragraph(
+            "<b>To:</b> CFO, Zippto &nbsp;|&nbsp; <b>From:</b> Data Analytics &nbsp;|&nbsp; "
+            "<b>Date:</b> 24 Dec 2026 &nbsp;|&nbsp; <b>Scope:</b> 16 wks (3 Aug–22 Nov 2026 IST; 316,981 clean delivered orders; 8 launch wks)",
+            s_note,
+        ),
+        Table(
+            [[Paragraph(
+                "<b>DECISION:</b> <b>(1) End the blanket free-delivery waiver immediately</b> (saves Rs. 2.63 L per 8 wks of incremental burn; lift decayed to zero by W16); "
+                "<b>(2) Consolidate Hyderabad and Gurugram from 4 to 2 night-enabled stores each</b> (cuts Rs. 5.15 L per 8 wks in idle fixed store cost); "
+                "<b>(3) Keep Night Owl operating in Bengaluru &amp; Mumbai</b> on a revised pricing test (Rs. 35–40 night fee or Rs. 600 MOV). "
+                "<i>Do not shut down Night Owl wholesale</i> — orders earn <b>+Rs. 48.71/order variable margin</b> before store fixed cost with 80.3% on-time SLA.",
+                ParagraphStyle("decbox", fontName="Helvetica", fontSize=8.5, textColor=C_NAVY, leading=11.6),
+            )]],
+            colWidths=[17.8 * cm],
+            style=TableStyle([
+                ("BACKGROUND", (0, 0), (-1, -1), C_BG_DECISION),
+                ("BOX", (0, 0), (-1, -1), 0.9, C_INDIGO),
+                ("LINEBEFORE", (0, 0), (0, -1), 3.0, C_INDIGO),
+                ("PADDING", (0, 0), (-1, -1), 7),
+            ]),
+        ),
+        Spacer(1, 6),
+        Paragraph("Three Pieces of Evidence", s_h2),
+        Paragraph(
+            "<b>1. Losses are fixed-cost dilution concentrated in two cities:</b> Spreading Rs. 2,300/store-night across 896 store-nights flips "
+            "+Rs. 48.71 variable CM to <b>Rs. -21.52/order</b> (Var B Rs. -24.36; Var C Rs. -34.44). "
+            "<b>84% of losses (Rs. 5.29 L of Rs. 6.32 L)</b> come from Hyderabad (22.6 ord/sn, <b>Rs. -52.14/ord</b>) and Gurugram (23.4 ord/sn, <b>Rs. -50.65/ord</b>), "
+            "vs Mumbai (40.1 ord/sn, Rs. -9.41) and Bengaluru (45.0 ord/sn, Rs. -1.77). <b>SBEN01</b> is already profitable (+Rs. 0.25/order). Breakeven: <b>47.2 ord/sn</b>.",
+            s_body,
+        ),
+        Paragraph(
+            "<b>2. Free delivery destroyed Rs. 12.48/user with complete novelty decay:</b> The randomized test (21,098 vs 20,902; SRM p=0.339; 100% compliance) "
+            "looks positive pooled (+14.85%, p=1.7e-10), but first-time night conversion was flat (21.53% vs 21.18%, p=0.377) and lift decayed "
+            "<b>-4.26 pp/week (p=0.0022)</b> from <b>+36.6% (W9)</b> to <b>+7.5% (W15, p=0.062)</b> to <b>-0.03% (W16, p=0.994)</b>. "
+            "Waiving the Rs. 25 fee cut variable CM by <b>Rs. -12.48/assigned user</b> (p=5.5e-48; Rs. 2.63 L extra burn).",
+            s_body,
+        ),
+        Paragraph(
+            "<b>3. No daytime halo &amp; Rs. 3.41 L loss next month without action:</b> Causal ITT daytime orders/user were flat "
+            "(3.454 vs 3.421, delta=+0.033, p=0.275; DiD -0.053, p=0.089). Holt-Winters forecast (W17–W20, 3.12% backtest MAPE): "
+            "<b>14,157 orders</b> (95% PI: 12,659–15,655) and <b>Rs. -3.41 L</b> projected loss at status quo. NIGHT15 promo adds Rs. 13.91/order drag.",
+            s_body,
+        ),
+        Spacer(1, 4),
+        Paragraph("Key Risks, Mitigations &amp; 30/60-Day Plan", s_h2),
+        Table(
+            [
+                [Paragraph("Risk", s_memo_cell_b), Paragraph("Evidence / Severity", s_memo_cell_b), Paragraph("Mitigation &amp; Next Action", s_memo_cell_b)],
+                [Paragraph("<b>Churn on ending free delivery</b>", s_memo_cell), Paragraph("Moderate — W16 lift already ~0", s_memo_cell), Paragraph("Replace blanket waiver with Rs. 0 fee only above Rs. 600 MOV.", s_memo_cell)],
+                [Paragraph("<b>SLA dip on store cuts</b>", s_memo_cell), Paragraph("Night on-time 80.3% (14 pp &gt; day)", s_memo_cell), Paragraph("Cut HYD &amp; GUR 4 → 2 stores first (~45–47 ord/sn); track 10–15 min SLA.", s_memo_cell)],
+                [Paragraph("<b>Higher night refund rate</b>", s_memo_cell), Paragraph("2.72% night vs 1.81% day", s_memo_cell), Paragraph("Audit night picking QA; test Rs. 35–40 flat fee in BLR/MUM to buffer Var C.", s_memo_cell)],
+                [Paragraph("<b>Minor tenure imbalance</b>", s_memo_cell), Paragraph("tenure_days t=-2.62, p=0.009", s_memo_cell), Paragraph("Run cohort-adjusted check before next pricing test (all A/A metrics passed).", s_memo_cell)],
+            ],
+            colWidths=[3.8 * cm, 5.0 * cm, 9.0 * cm],
+            style=_table_style(header_bg=C_SLATE, font_size=7.4, pad=3.2),
+        ),
+        Spacer(1, 6),
+        Paragraph(
+            "<b>Estimated Monthly P&amp;L Swing:</b> Ending free delivery &amp; pausing NIGHT15 (+Rs. 2.5–3.0 L/mo) plus consolidating HYD/GUR 4→2 night stores "
+            "(+Rs. 2.6 L/mo) moves Night Owl from <b>~Rs. -3.4 L/mo loss</b> toward <b>breakeven / positive contribution</b> within 60 days. "
+            "<i>Standalone 1-page PDF also saved at report/Zippto_CFO_Memo.pdf.</i>",
+            s_body,
+        ),
+        PageBreak(),
+    ])
 
     # Section M1
     story.append(Paragraph("1. M1 — Data Quality & Cleaning Audit", s_h1))
