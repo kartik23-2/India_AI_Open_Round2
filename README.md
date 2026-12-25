@@ -15,6 +15,7 @@
 | **12 Business Questions Answer Table + SQL** | [report/answer_table.md](report/answer_table.md) · [sql/03_business_questions.sql](sql/03_business_questions.sql) |
 | **Interactive Dashboard (Streamlit)** | [india-ai-open.streamlit.app](https://india-ai-open.streamlit.app/) · [app/app.py](app/app.py) |
 | **Executed Narrative Notebook** | [notebooks/zippto_analysis.ipynb](notebooks/zippto_analysis.ipynb) |
+| **Evaluation Audit & Rubric Scorecard (PDF)** | [report/Zippto_Evaluation_Audit.pdf](report/Zippto_Evaluation_Audit.pdf) · [Markdown](report/evaluation_audit.md) |
 | **AI Judgment Log (M7)** | [report/ai_judgment_log.md](report/ai_judgment_log.md) |
 | **Walkthrough Defense Cheat-Sheet** | [report/walkthrough_prep.md](report/walkthrough_prep.md) |
 | **SQL Pipeline** | [sql/01_clean_orders.sql](sql/01_clean_orders.sql) · [02_unit_economics.sql](sql/02_unit_economics.sql) · [04_experiment.sql](sql/04_experiment.sql) · [05_bonus_halo.sql](sql/05_bonus_halo.sql) |
