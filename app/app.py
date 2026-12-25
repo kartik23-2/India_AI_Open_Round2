@@ -78,7 +78,10 @@ def get_duckdb_conn() -> duckdb.DuckDBPyConnection:
         "city_audit": "city_mapping_audit.parquet",
         "utc_audit": "utc_shift_audit.parquet",
         "history_df": "night_daily_history.parquet",
-        "forecast_df": "night_demand_forecast.parquet",
+        "forecast_df": "night_demand_forecast_v2.parquet",
+        "hour_cutoff": "hour_cutoff_economics.parquet",
+        "w9_retention": "w9_cohort_retention.parquet",
+        "forecast_tournament": "forecast_tournament.parquet",
     }
     for view, fname in files.items():
         path = (PROCESSED_DIR / fname).as_posix()
@@ -570,19 +573,49 @@ with tab5:
         name="95% PI",
     ))
     fig_fc.update_layout(
-        title=f"Daily Night Orders Forecast · Backtest MAPE: {bf['backtest_mape_pct']:.1f}% · Next 28d Total: {bf['next_28d_total_orders']:,} orders",
+        title="Daily Night Orders Forecast · Winner: Holt Damped (no season, 2.75% MAPE) · Beats Seasonal HW (3.12%)",
         height=360,
     )
     st.plotly_chart(fig_fc, width="stretch")
 
+    # Deep Evaluation & Betterment Diagnostics
+    st.subheader("Deep Evaluation Diagnostics (Hour Cutoff, Cohort Retention & Model Tournament)")
+    dc1, dc2, dc3 = st.columns(3)
+    with dc1:
+        hc_df = con.execute("SELECT * FROM hour_cutoff ORDER BY hour").fetchdf()
+        hc_df["slot"] = hc_df["hour"].apply(lambda h: f"0{h}:00–0{h+1}:00")
+        fig_hc = px.bar(
+            hc_df, x="slot", y="cm_if_pro_rata_store_cost",
+            color="cm_if_pro_rata_store_cost", color_continuous_scale=[CORAL, "#FDE68A", TEAL],
+            color_continuous_midpoint=0,
+            title="Pro-Rata Hourly Night CM (₹575/store-hr)",
+            labels={"cm_if_pro_rata_store_cost": "CM (INR, 8 wks)", "slot": ""},
+        )
+        fig_hc.add_hline(y=0, line_color=NAVY)
+        fig_hc.update_layout(height=280, coloraxis_showscale=False)
+        st.plotly_chart(fig_hc, width="stretch")
+    with dc2:
+        wr_df = con.execute("SELECT * FROM w9_retention ORDER BY week_num").fetchdf()
+        fig_wr = go.Figure()
+        fig_wr.add_trace(go.Scatter(x=wr_df["week_num"], y=wr_df["treat_ret_pct"], mode="lines+markers", name="Free Delivery", line=dict(color=INDIGO)))
+        fig_wr.add_trace(go.Scatter(x=wr_df["week_num"], y=wr_df["control_ret_pct"], mode="lines+markers", name="Control", line=dict(color=SLATE)))
+        fig_wr.update_layout(title="W9 Cohort Retention (Converges W16)", xaxis_title="Week", yaxis_title="% Retained", height=280, legend=dict(orientation="h", y=1.12))
+        st.plotly_chart(fig_wr, width="stretch")
+    with dc3:
+        ft_df = con.execute("SELECT rank, model, mae, mape_pct FROM forecast_tournament ORDER BY rank").fetchdf()
+        st.caption("8-Model Holdout Tournament (W15–W16)")
+        st.dataframe(ft_df, width="stretch", hide_index=True, height=245)
+
     st.subheader("Bonus 3 — 'Ask the Data' Chat (Safe Read-Only DuckDB)")
     sample_qs = [
         "Which city has the most negative margin at night?",
-        "Show weekly experiment lift",
-        "Compare night orders by promo code",
-        "Show worst night stores",
-        "What is the 4-week forecast?",
-        "How many duplicates and UTC rows were cleaned?",
+        "What if we close stores at 2 AM?",
+        "Why is night on-time % higher than day?",
+        "Show W9 cohort retention",
+        "Compare forecast models in the tournament",
+        "Check CUPED and covariate-adjusted regression",
+        "Compare weekday vs weekend night orders",
+        "Show night rider utilization",
     ]
     st.caption("Try: " + " · ".join(f"`{q}`" for q in sample_qs))
     user_q = st.text_input("Ask a business question about the Zippto dataset:", placeholder="e.g., Compare margin by hour band since launch")
