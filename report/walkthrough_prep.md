@@ -23,9 +23,15 @@ Concise, crisp answers to the three guaranteed walkthrough topics.
 
 ## 3. "Could the experiment result be wrong?"
 - **YES — the headline "+14.85% lift" IS misleading if read naively!** Here's why:
-  1. **Severe novelty effect:** Pooled W9–W16 lift is `+14.85%`, **but week-by-week it decays −4.26 pp/week (`p = 0.0022`)**, hitting **+7.47% in W15 (`p = 0.062`)** and **−0.03% in W16 (`p = 0.994`)**!
-  2. **It's frequency, not acquisition:** New night conversion is flat (`21.53%` vs `21.18%`, `p = 0.377`).
+  1. **Severe novelty effect:** Pooled W9–W16 lift is `+14.85%`, **but user-clustered panel regression (`treat × wk_c`) proves decay of `−0.0034` ord/user/wk² (`z = −7.52, p < 1e-13`)**, hitting implied zero lift at **`W16.08`** (matches empirical W16 Welch `t`: `−0.00002, p = 0.994`!).
+  2. **It's frequency, not acquisition — and even early cohort converges:** New night conversion is flat (`21.53%` vs `21.18%`, `p = 0.377`), and **W9 adopter cohort retention drops from `+5.02 pp` (W10) to `−2.99 pp` (W16)**.
   3. **Wrong metric trap:** Evaluating *fixed-cost-allocated* CM/order exaggerates losses (`−₹32.91` vs `−₹8.31/order`) because both arms share the same 16 stores; the unbiased causal profitability metric is **variable CM before store per assigned user (`−₹12.48/user`, `p = 5.5e-48`)**.
-  4. **Statistical hygiene checked:** SRM passed (`χ² = 0.91, p = 0.339`), 100% compliance, all 6 pre-launch behavioral A/A metrics balanced (`p = 0.08–0.83`), **user-clustered SEs** used for AOV/on-time/refund (avoiding order-level pseudo-replication!).
-  5. **Subtle residual caveat:** `tenure_days_at_launch` showed a minor imbalance (`t = −2.62, p = 0.0088`). SUTVA rider-congestion correlation was negligible (`r = 0.001, p = 0.864`).
-  6. **Longer-horizon caveat:** 8 weeks isn't enough to rule out a small delayed habit loop, though **no daytime halo** appeared yet (`Δ = +0.033` orders/user, `p = 0.275`).
+  4. **Tenure imbalance ruled out:** `tenure_days_at_launch` showed minor imbalance (`t = −2.62, p = 0.0088`), so I ran **HC3 covariate-adjusted OLS** (controlling for city, tenure, pre-day orders & GMV): **`+0.09678`** vs **`+0.09658`** unadjusted (**0.2% change — zero bias!**). All 6 pre-launch behavioral A/A metrics balanced (`p = 0.08–0.83`), SRM passed (`p = 0.339`), 100% compliance, and **CUPED** showed only `0.01%` variance reduction (day orders barely predict night propensity).
+  5. **SUTVA & promo balance:** Rider utilization is only `1.51–3.00` ord/rider/night (explains `r = 0.001, p = 0.864`). `NIGHT15` share is balanced (`18.01%` vs `18.25%`).
+  6. **No halo or late-evening cannibalization:** Core day (`p = 0.275`) and `22:00–24:00` (`0.3508` vs `0.3471`) are flat.
+
+## 4. Bonus Operational Hooks (If Asked "What Else Did You Notice?")
+- **SLA Slack Illusion:** Night looks better on on-time % (`80.31%` vs `66.58%`) **only because night promises 15 min vs 10 min day!** Actual delivery averages **`12.51` min night vs `9.12` min day (37% slower)**.
+- **Hour-Cutoff Lever (`02:00–04:00 IST`):** Demand is flat Mon–Sun (`32.76` vs `32.71` ord/sn), so skipping weekdays fails — but under pro-rata store-hour staffing (`₹575/store-hr`), **`00:00–02:00` keeps 71.8% of orders near breakeven (`−₹6.5k`)**, while **`02:00–04:00` causes 99% of losses (`−₹6.25 L`)**!
+- **Refund Root Cause:** On-time night orders refund at **`4.68%`** vs late **`4.40%`** — higher night refunds are picking/remorse issues, **not** rider delays! Cancellation rate is also **65% higher at night** (`4.10%` vs `2.49%`).
+- **Forecast Discipline:** Replaced initial seasonal Holt-Winters (`3.12%` MAPE) after an 8-model tournament proved **`Holt Damped Trend (no season)` wins at `2.75%` MAPE**.

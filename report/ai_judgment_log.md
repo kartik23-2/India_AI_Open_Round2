@@ -38,3 +38,13 @@ This log records exactly how AI assisted in the Zippto Night Owl analysis, how e
 ### Trap #4 — Early `order_id` deduplication ambiguity (Q10)
 - **What happened:** Assuming `drop_duplicates()` was unambiguous initially masked two valid ways to count Q10: **dedup-first (`3,702`)** vs **drop-test-first (`3,685`)** (because 17 QA `C_TEST_QA` orders were also duplicated), plus naive full-row dedup (`1,133`).
 - **Fix:** Audited exact multiplicity and column diffs directly (`1,794` city diffs, `1,547` source/UTC diffs), committed to dedup-first (`3,702`), and documented all three counts transparently in M1 & Q10.
+
+### Mistake #5 — Overfitting weekly seasonality in the first forecast model (Bonus 2)
+- **What happened:** Our initial forecast used `Holt-Winters Additive (damped, seasonal_periods=7)` (**3.12% MAPE**, MAE 15.49) without first testing non-seasonal baselines or checking day-of-week variance.
+- **How it was caught:** Deep audit showed weekday (`32.76` ord/sn) and weekend (`32.71` ord/sn) night demand are **statistically flat**. Running an 8-model tournament on the W15–W16 holdout revealed **`Holt Damped Trend (no seasonality)`** beat it at **2.75% MAPE (MAE 13.64)** — and even a simple 14-day mean (`2.94%`) beat seasonal Holt-Winters!
+- **Fix:** Promoted `Holt Damped Trend (no seasonality)` as the winning model and added the full 8-model tournament table to the evaluation report and dashboard.
+
+### Mistake #6 — Initially presenting "80.31% on-time" without flagging promised-time slack (M2/Q5)
+- **What happened:** Our first CFO memo highlighted night's "80.3% on-time SLA (14 pp > day)" as an operational strength without separating `promised_minutes`.
+- **How it was caught:** Post-submission audit grouped by `promised_minutes` and discovered **night promises 15 minutes** (avg delivered **12.51 min**) while **day promises 10 minutes** (avg delivered **9.12 min**) — night is actually **37% slower**!
+- **Fix:** Surfaced both the SLA metric and actual delivery time side by side in the evaluation report, dashboard, and Ask-the-Data engine (plus noted night cancellation rate is **4.10%** vs **2.49%** day, **+65% higher**).
