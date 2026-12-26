@@ -1,14 +1,14 @@
 # CFO DECISION MEMO — Zippto Night Owl (00:00–04:00 IST)
 
-**To:** Chief Financial Officer, Zippto · **From:** Data Analytics Team · **Date:** 24 Dec 2026 · **Data:** 16 weeks (3 Aug–22 Nov 2026 IST; 8 post-launch weeks, 316,981 clean delivered orders)
+**To:** Chief Financial Officer, Zippto · **From:** Data Analytics Team · **Date:** 26 Dec 2026 · **Data:** 16 weeks (3 Aug–22 Nov 2026 IST; 8 post-launch weeks, 316,981 clean delivered orders)
 
 ---
 
 ## DECISION
 
-**End the free-delivery waiver immediately, consolidate night dark stores in Hyderabad and Gurugram (keep 1–2 hub stores each instead of 4), and retain Bengaluru + Mumbai on a revised pricing/MOV test (₹35–₹40 delivery fee or ₹550+ MOV).**
+**End the free-delivery waiver immediately, trim `02:00–04:00 IST` operating hours (variable shift/power share) or consolidate Hyderabad & Gurugram night dark stores (4 → 2 hubs each), and retain Bengaluru + Mumbai on a revised pricing/MOV test (₹35–₹40 delivery fee or ₹600+ MOV).**
 
-Do **not** shut down Night Owl wholesale — night orders are **variable-margin positive (+₹48.71/order before fixed store cost)** and deliver **80.31% on-time** (vs 66.58% day). The **₹6.32 lakh** 8-week loss stems from two fixable leaks: (1) under-utilized store-nights in Hyderabad/Gurugram, and (2) an unprofitable free-delivery subsidy whose volume lift decayed to **zero by Week 16**.
+Do **not** shut down Night Owl wholesale — night orders are **variable-margin positive (+₹48.71/order before fixed store cost)**. *(Note on SLA: night shows **80.31% on-time** vs 66.58% day **only because it promises 15 min vs 10 min day** — actual delivery averages **12.51 min** night vs **9.12 min** day, **37% slower**.)* The **₹6.32 lakh** 8-week loss stems from fixed-cost dilution (concentrated in HYD/GUR and `02:00–04:00 IST`) plus an unprofitable fee waiver whose lift decayed to **zero by Week 16**.
 
 ---
 
@@ -24,7 +24,7 @@ Under `cost_sheet.json` (22% margin on `GMV − discount` + delivery fee, less �
 | **Mumbai** | 8,973 | 40.1 | +₹48.01 | ₹57.42 | **₹−9.41** | ₹−0.84 L |
 | **Bengaluru** | 10,070 | **45.0** | +₹49.39 | ₹51.16 | **₹−1.77** | ₹−0.18 L |
 
-**84% of total losses (₹5.29 L of ₹6.32 L)** come from **Hyderabad + Gurugram**. Breakeven is **47.2 orders/store-night** at current economics; Bengaluru's `SBEN01` (46.2/sn) is already **+₹0.25/order profitable**.
+**84% of total losses (₹5.29 L of ₹6.32 L)** come from **Hyderabad + Gurugram**. Breakeven is **47.2 orders/store-night** at current economics; Bengaluru's `SBEN01` (46.2/sn) is already **+₹0.25/order profitable**. Demand is flat Mon–Sun (`32.76` vs `32.71` ord/sn), so skipping weekdays fails — **under pro-rata staffing (`₹575/store-hr`), `00:00–02:00 IST` captures 71.8% of orders near breakeven (`−₹6.5k`), while `02:00–04:00 IST` drives 99% of losses (`−₹6.25 L`)**. *(Applies to variable labor/power share, not sunk rent.)*
 
 ### 2. Free Delivery Destroyed ₹12.48/User — and Its Lift Vanished by Week 16
 The randomized experiment (`21,098` free vs `20,902` control; SRM `p = 0.339`, pre-launch A/A balanced) looks tempting in aggregate (**+14.85%** night orders/user, `0.7467` vs `0.6501`, `p = 1.7e-10`). **Disaggregated, it fails:**
@@ -34,7 +34,7 @@ The randomized experiment (`21,098` free vs `20,902` control; SRM `p = 0.339`, p
 
 ### 3. Status Quo Burns ~₹3.4 L Next Month, With No Proven Daytime Halo
 - **No daytime spillover:** Causal ITT shows daytime orders/user were flat (`3.454` vs `3.421`, `Δ = +0.033`, `p = 0.275`). Observational DiD (`−0.053`, `p = 0.089`) also fails to support Growth's halo claim.
-- **4-week forecast (W17–W20, 3.12% backtest MAPE):** **14,157** night orders (95% PI: 12,659–15,655) → **₹−3.41 L** projected loss without action. *(Caveat: `NIGHT15` promo cuts CM by a further ₹13.80/order; night refund rate is 2.72% vs 1.81% day.)*
+- **4-week forecast (W17–W20, winning `Holt Damped` no-season model, 2.75% backtest MAPE):** **14,158** night orders (95% PI: 12,542–15,772) → **₹−3.41 L** projected loss without action. *(Beats seasonal Holt-Winters 3.12%. `NIGHT15` adds ₹13.91/order drag; night refund rate is 2.72% vs 1.81% day and cancellation rate is 4.10% vs 2.49%.)*
 
 ---
 
@@ -43,8 +43,8 @@ The randomized experiment (`21,098` free vs `20,902` control; SRM `p = 0.339`, p
 | Risk | Mitigation |
 | :--- | :--- |
 | **Customer churn when ending free delivery** | Replace blanket waiver with MOV-gated free delivery (e.g. ₹0 fee only above ₹600) or ₹35 flat night fee. |
-| **SLA drop from consolidating Hyderabad/Gurugram stores** | Cut 4 → 2 stores per city first (pushes utilization to ~45–47 ord/sn), monitor 10–15 min SLA (currently 80% on-time). |
-| **Refund loss underestimation (2.72% night vs 1.81% day)** | Audit night-shift picking errors; even under Variant C worst-case refunds, **BLR reaches ~breakeven with a ₹35–₹40 fee**. |
-| **Subtle randomization imbalance (tenure `p = 0.009`)** | Verify cohort-adjusted lift before future pricing tests (all 6 pre-launch behavioral A/A metrics were balanced, `p = 0.08–0.83`). |
+| **SLA drop from consolidating Hyderabad/Gurugram stores** | Cut 4 → 2 stores per city (or close `02:00–04:00 IST` variable shifts); monitor 15-min SLA (actual avg 12.51 min, 37% slower than 10-min day). |
+| **Refund loss underestimation (2.72% night vs 1.81% day)** | On-time night orders refund at **4.68%** vs late **4.40%** — fix picking/QA, not speed. Test ₹35–₹40 fee to buffer Var C loss. |
+| **Subtle randomization imbalance (tenure `p = 0.009`)** | **Verified zero bias:** HC3 covariate-adjusted OLS matches unadjusted within **0.2%** (`+0.09678` vs `+0.09658`); all 6 A/A metrics balanced (`p = 0.08–0.83`). |
 
 **Next 30 days:** (1) Sunset free-delivery waiver & pause `NIGHT15` (~**₹2.5–3.0 L/month** swing including fee restoration); (2) Consolidate Hyderabad/Gurugram from 4→2 night stores (~**₹2.6 L/month** fixed cost saved); (3) Launch a 4-week ₹35/₹40 fee vs ₹600 MOV test in Bengaluru & Mumbai with **profit/user** as primary metric.
