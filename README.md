@@ -2,7 +2,7 @@
 
 **India AI Open, Round 2 · Data Analyst (Build)**
 
-> **Bottom line:** Zippto's midnight-to-4 AM orders are **losing ₹−21.52/order** (**₹−6.32 L** over 8 launch weeks) — **not** because variable economics are broken (**+₹48.71/order before fixed store cost**, 80.3% on-time), but because **₹2,300/store-night** is spread over only **22.6–23.4 orders/store-night** in Hyderabad and Gurugram (breakeven: **47.2**). The free-delivery experiment's pooled **+14.85%** lift **decayed completely to −0.03% by Week 16** while burning **₹−12.48 extra variable CM per assigned user**.
+> **Bottom line:** Zippto's midnight-to-4 AM orders are **losing ₹−21.52/order** (**₹−6.32 L** over 8 launch weeks) — **not** because variable economics are broken (**+₹48.71/order before fixed store cost**), but because **₹2,300/store-night** is diluted across too few orders in **Hyderabad (22.6 ord/sn, ₹−52.14)** and **Gurugram (23.4 ord/sn, ₹−50.65)** — and under pro-rata staffing, **99% of losses occur in `02:00–04:00 IST`**. *(Night's **80.31%** on-time % hides a **15-min** promise vs **10-min** day: actual delivery is **37% slower**.)* The free-delivery test's pooled **+14.85%** lift **decayed to −0.03% by Week 16** (panel zero-lift `W16.08`, HC3 cov-adj bias `0.2%`) while burning **₹−12.48 extra CM/user**. Winning forecast model (8-model tournament): **`Holt Damped (no season)` at `2.75%` MAPE** (**14,158** orders, W17–W20).
 
 ---
 
