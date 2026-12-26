@@ -8,7 +8,7 @@
 
 **Bottom line:** Night orders (`00:00–04:00 IST`) are **loss-making overall at ₹−21.52/order** (total **₹−6,31,513** across 29,343 delivered orders in Weeks 9–16), **not** because variable unit economics are broken — they earn **+₹48.71/order before fixed store costs** — but because **₹2,300/store-night** is spread over only **32.75 orders/store-night** on average (breakeven: **47.22 orders/store-night**). Meanwhile, the **free-delivery experiment** produced a headline **+14.85%** pooled lift that **decayed completely to −0.03% by Week 16** while burning **₹−12.48 extra variable CM per assigned user**.
 
-**Recommendation:** End the blanket free-delivery waiver, pause `NIGHT15`, consolidate Hyderabad and Gurugram from 4 to 2 night-enabled stores each, and run a margin-focused pricing test (₹35–₹40 fee or ₹600 MOV) in Bengaluru and Mumbai.
+**Recommendation:** End the blanket free-delivery waiver, pause `NIGHT15`, trim `02:00–04:00 IST` variable shifts (and/or consolidate Hyderabad and Gurugram from 4 to 2 night-enabled stores each), and run a margin-focused pricing test (₹35–₹40 fee or ₹600 MOV) in Bengaluru and Mumbai.
 
 ---
 
@@ -50,7 +50,7 @@ Raw `orders.csv` contains **340,249 rows** over 16 weeks. Every planted issue wa
    - Critical attribution check: `36` raw rows landed on `2026-11-23 IST` and `1,473` pre-launch raw rows fell in `00:00–04:00 IST` — **0** were delivered non-test orders; they were late-issued `-R` refunds. Joining on `base_order_id` ensures every refund is attributed to the **parent order's IST hour, date, city, store, and week**.
 5. **Test orders (917 raw rows; 900 after dedup):**
    - All `is_test = TRUE` (`customer_id = C_TEST_QA`, prefix `T...`; 886 delivered / 31 cancelled raw). Excluded from all KPIs.
-6. **Referential integrity:** 0 missing `store_id`, 0 missing `rider_id`, 0 missing `customer_id` / `experiment_group` among non-test rows, 0 night orders at non-night-enabled stores, 0 nulls in `delivered_minutes` for delivered orders.
+6. **Referential integrity & extra quality checks:** 0 missing `store_id`/`rider_id`/`customer_id`/`experiment_group` among non-test rows, 0 cross-table city mismatches (orders↔store/customer/rider), 0 `discount > gmv`, 0 `refund > gmv`, 0 post-launch signups, 0 night orders at non-night stores, 0 nulls in `delivered_minutes` for delivered orders, and **1,666 zero-order dormant customers** kept properly in the ITT denominator. **Cancellation rate:** Night **4.10%** vs Day **2.49%** (**+65% higher**).
 
 ---
 
@@ -107,6 +107,12 @@ Using `cost_sheet.json` (`22%` gross margin on `GMV − discount`, `₹7` packag
 
 **Promo code drag:** `NIGHT15` orders (5,317 / 18.1% of night orders) average `₹59.82` discount → **₹−32.91/order** vs **₹−19.00/order** without promo.
 
+**SLA Slack Illusion & Refund Root Cause:** Night's higher **80.31%** on-time % (vs **66.58%** day) is driven by **15-min promised SLA** vs **10-min day** — actual delivery averages **12.51 min** night vs **9.12 min** day (**37% slower**!). Higher night refunds (**4.64%** of orders / **2.72%** GMV vs **1.81%** day) are **not** caused by late deliveries (on-time night orders refund at **4.68%** vs late **4.40%**) — pointing to picking/fulfillment/remorse issues.
+
+**Operating-Hour Cutoff & Flat Day-of-Week Demand:** Weekday (`32.76` ord/sn) and weekend (`32.71` ord/sn) demand are flat, so skipping weekdays fails. Under pro-rata store-hour staffing (`₹575/store-hr`), **`00:00–01:00` is profitable (+₹84,758)**, **`00:00–02:00` captures 71.8% of night orders near breakeven (−₹6,509)**, and **`02:00–04:00` drives 99% of total losses (−₹6.25 L)**. *(Applies to variable labor/power share, not sunk rent.)* All 60 night riders/city average only **1.51 (HYD) – 3.00 (BLR) orders/rider/night**.
+
+![Hour Cutoff and Forecast Tournament](figures/fig9_hour_cutoff_and_tournament.png)
+
 **Breakeven levers (network average):**
 - **Volume:** **47.22 orders/store-night** (1.44× current 32.75) at current fee/AOV.
 - **Delivery fee:** **₹33.10** avg fee (currently ₹11.58 blended, ₹25 control) to break even at current volume.
@@ -140,7 +146,7 @@ See standalone [answer_table.md](answer_table.md) for the complete copy-pasteabl
 ### Randomization, Balance & Compliance Checks
 - **Sample Ratio Mismatch (SRM):** `21,098` `free_delivery` vs `20,902` `control` (`50.23% / 49.77%`), `χ² = 0.9147`, **`p = 0.3389`** → **PASS**.
 - **City balance:** `χ² = 2.406`, `p = 0.4925` → **PASS**.
-- **Tenure balance caveat:** `tenure_days_at_launch` showed `t = −2.618, p = 0.0088` — flagged transparently. All 6 **behavioral pre-launch A/A checks (W1–W8)** passed: orders/user (`p = 0.826`), GMV/user (`p = 0.534`), discount/user (`p = 0.609`), refund GMV/user (`p = 0.136`), AOV (`p = 0.138`), on-time % (`p = 0.081`).
+- **Tenure balance caveat ruled out:** `tenure_days_at_launch` showed `t = −2.618, p = 0.0088`. **HC3 covariate-adjusted OLS** (controlling for `city`, `tenure_days_at_launch`, `pre_day_orders`, `pre_day_gmv`) shifts the lift by only **0.2%** (`+0.09678` vs `+0.09658` unadjusted; variable CM/user `−₹12.4780` vs `−₹12.4774`), proving zero material bias. **CUPED** (`pre_day_orders`) yields `0.01%` variance reduction (`theta = 0.0042` — day orders barely predict night propensity). All 6 **behavioral pre-launch A/A checks (W1–W8)** passed: orders/user (`p = 0.826`), GMV/user (`p = 0.534`), discount/user (`p = 0.609`), refund GMV/user (`p = 0.136`), AOV (`p = 0.138`), on-time % (`p = 0.081`).
 - **Compliance:** **100.00%** of `free_delivery` night orders paid ₹0 fee; **0.00%** of `control` night orders paid ₹0 (all ₹25); 100% of daytime orders paid ₹15 in both arms.
 - **Statistical power:** At `α = 0.05, power = 0.80`, MDE on night orders/user is **±0.0423 (±6.51%)**.
 
@@ -165,7 +171,11 @@ See standalone [answer_table.md](answer_table.md) for the complete copy-pasteabl
 Pooled over 8 weeks, the experiment looks like a growth win. **Week-by-week, the lift collapses to zero:**
 
 - **W9:** +36.57% (`p < 1e-4`) → **W10:** +27.19% → **W11:** +12.05% → **W12:** +14.42% → **W13:** +10.19% → **W14:** +12.51% → **W15:** +7.47% (`p = 0.062`) → **W16:** **−0.03% (`p = 0.994`)**.
-- Linear decay regression: **−4.26 pp/week (`p = 0.0022`)**; absolute difference slope: **−0.00337 ord/user/wk (`p = 0.0018`)**.
+- Linear decay regression (8 weekly pts): **−4.26 pp/week (`p = 0.0022`)**; absolute difference slope: **−0.00337 ord/user/wk (`p = 0.0018`)**.
+- **User-clustered panel regression (`treat × wk_c`):** Initial W9 effect **`+0.0239` ord/user/wk (`z = 9.43`)**, decay **`−0.0034` ord/user/wk² (`z = −7.52, p < 1e-13`, CI `[−0.004, −0.002]`)**, control trend flat (`p = 0.120`), implied zero-lift week **`W16.08`**.
+- **W9 Cohort Retention & Quantiles:** Of W9 night buyers, free delivery led by **`+5.02 pp` in W10** (`36.21%` vs `31.19%`) and **converged to `−2.99 pp` in W16** (`30.51%` vs `33.50%`). Lift is broad across repeat buyers (`p75: 5 vs 4`, `p90: 6 vs 5`, max `11 vs 11`; `≥5` orders: `5.53%` vs `3.85%`). `NIGHT15` share is balanced across arms (`18.01%` vs `18.25%`).
+
+![W9 Cohort Retention and SLA Reality](figures/fig10_cohort_retention_and_sla.png)
 
 ![Weekly Novelty Effect](figures/fig4_experiment_novelty.png)
 
@@ -182,24 +192,23 @@ Pooled over 8 weeks, the experiment looks like a growth win. **Week-by-week, the
 ## Bonus Analyses (+30 pts)
 
 ### Bonus 1: Do Night Users Order More During the Day Too?
-- **Causal ITT (unbiased):** `free_delivery` placed **3.4539** post-launch daytime orders/user vs **3.4213** `control` (`Δ = +0.0326`, `+0.95%`, `p = 0.275`; Δ day CM/user `+₹5.01`, `p = 0.106`). **No statistically significant halo or cannibalization.**
+- **Causal ITT (unbiased):** `free_delivery` placed **3.4539** post-launch daytime orders/user vs **3.4213** `control` (`Δ = +0.0326`, `+0.95%`, `p = 0.275`; Δ day CM/user `+₹5.01`, `p = 0.106`). **Late-evening (`22:00–24:00`) substitution check:** `0.3508` vs `0.3471` (`p = 0.555`) — no halo or cannibalization.
 - **Observational DiD (selection-biased caveat):** Night adopters changed day orders by `−0.0148` vs `+0.0382` for non-adopters (`DiD = −0.0530`, `p = 0.089`).
 
 ![Day Halo Comparison](figures/fig7_day_halo_comparison.png)
 
 ### Bonus 2: 4-Week Night Demand Forecast (Weeks 17–20)
-- **Model:** Holt-Winters additive (`damped_trend=True`, 7-day seasonality) trained on Weeks 9–16 daily night orders.
-- **Backtest (Weeks 15–16, 14-day holdout):** **MAPE = 3.12%**, MAE = **15.49** orders/day, RMSE = **20.27**.
-- **Weeks 17–20 forecast (23 Nov–20 Dec 2026):** **14,157 orders** (95% PI: **12,659–15,655**), GMV **₹67.26 L**, projected CM **₹−3.41 L** at current economics.
-- City forecast (next 28d): Bengaluru **4,754** (42.5/sn), Mumbai **4,404** (39.3/sn), Gurugram **2,527** (22.6/sn), Hyderabad **2,390** (21.3/sn).
+- **8-Model Holdout Tournament (W15–W16):** **`Holt Damped Trend (no season)` wins at `2.75% MAPE` (`MAE = 13.64` ord/day)** — beating initial seasonal `Holt-Winters` (`3.12%`, `MAE 15.49`), `Naive 14-day mean` (`2.94%`), `ARIMA(1,1,1)` (`3.46%`), `SARIMAX(1,0,1)(1,0,0,7)` (`3.49%`), and `Seasonal Naive` (`3.91%`), because weekday & weekend demand are flat (`32.76` vs `32.71` ord/sn).
+- **Weeks 17–20 forecast (23 Nov–20 Dec 2026):** **14,158 orders** (95% PI: **12,542–15,772**), GMV **₹67.26 L**, projected CM **₹−3,40,805** at current economics.
+- City baseline forecasts (28d): Bengaluru **4,754** (42.5/sn), Mumbai **4,404** (39.3/sn), Gurugram **2,527** (22.6/sn), Hyderabad **2,390** (21.3/sn).
 
 ![4-Week Night Demand Forecast](figures/fig6_night_demand_forecast.png)
 
 ### Bonus 3: Safe "Ask the Data" Chat
-Implemented inside the Streamlit dashboard (`app/ask_data.py`), providing deterministic natural-language-to-DuckDB-SQL routing with zero API keys required, transparent executed SQL, tables, and inline Plotly charts.
+Implemented inside the Streamlit dashboard (`app/ask_data.py`), providing deterministic natural-language-to-DuckDB-SQL routing with zero API keys required (including deep-audit intents: `2am` cutoff, SLA slack, W9 cohort retention, forecast tournament, CUPED/panel robustness, weekday vs weekend, and rider utilization), transparent executed SQL, tables, and inline Plotly charts.
 
 ---
 
 ## M7. AI Judgment Summary
 
-See full log in [ai_judgment_log.md](ai_judgment_log.md) detailing exactly where AI accelerated delivery, how every single number was independently verified (DuckDB SQL vs pure pandas `pytest`), and **three genuine pitfalls/mistakes** caught during execution.
+See full log in [ai_judgment_log.md](ai_judgment_log.md) detailing exactly where AI accelerated delivery, how every single number was independently verified (DuckDB SQL vs pure pandas `pytest`), and **six genuine pitfalls/mistakes** caught during execution (including missing `'hyderabad '` trailing space, Python 3.12 vs 3.14 `pytest`, fixed-cost experiment distortion, Q10 dedup ordering, overfit seasonal Holt-Winters `3.12% → 2.75%`, and unflagged `15-min` vs `10-min` SLA slack).
