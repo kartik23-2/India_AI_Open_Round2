@@ -75,13 +75,23 @@ def build_notebook() -> Path:
             "display(pd.DataFrame(res['m4']['city_heterogeneity']))\n"
             "display(Image(filename=str(FIGS / 'fig4_experiment_novelty.png')))"
         ),
-        nbf.v4.new_markdown_cell("## 5. Bonus — Day-Order Halo & 4-Week Night Demand Forecast"),
+        nbf.v4.new_markdown_cell("## 5. Bonus & Deep Audit — Day Halo, Hour Cutoff, Cohort Retention & 8-Model Forecast Tournament"),
         nbf.v4.new_code_cell(
+            "deep = json.loads((PROC / 'deep_audit_metrics.json').read_text(encoding='utf-8'))\n"
             "print('Causal ITT halo:', res['bonus_halo']['causal_itt'])\n"
-            "print('Observational DiD halo:', res['bonus_halo']['observational_did'])\n"
-            "print('Forecast summary:', {k: v for k, v in res['bonus_forecast'].items() if k != 'by_city'})\n"
-            "display(pd.DataFrame(res['bonus_forecast']['by_city']))\n"
-            "display(Image(filename=str(FIGS / 'fig6_night_demand_forecast.png')))"
+            "print('Late-evening (22-24) check:', deep['late_evening_substitution'])\n"
+            "print('SLA slack (promised vs actual min):')\n"
+            "display(pd.DataFrame(deep['sla_slack']))\n"
+            "print('Hour cutoff (00-02 vs 02-04 pro-rata):')\n"
+            "display(pd.DataFrame(deep['hour_cutoff']))\n"
+            "print('M4 robustness (HC3 cov-adj & CUPED):', deep['m4_robustness'])\n"
+            "print('Clustered panel treat x week:', deep['panel_novelty'])\n"
+            "print('8-Model Forecast Tournament (W15-W16 holdout):')\n"
+            "display(pd.DataFrame(deep['forecast_tournament']['table']))\n"
+            "print('Winner W17-W20 forecast:', {k: v for k, v in deep['forecast_tournament'].items() if k != 'table'})\n"
+            "display(Image(filename=str(FIGS / 'fig6_night_demand_forecast.png')))\n"
+            "display(Image(filename=str(FIGS / 'fig9_hour_cutoff_and_tournament.png')))\n"
+            "display(Image(filename=str(FIGS / 'fig10_cohort_retention_and_sla.png')))"
         ),
     ]
     nb["cells"] = cells
