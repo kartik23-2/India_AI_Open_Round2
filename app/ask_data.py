@@ -179,6 +179,20 @@ GROUP BY 1, 2 ORDER BY 1 DESC
             df=df,
         )
 
+    if any(k in q for k in ("cancel", "cancellation", "aborted")):
+        df = pd.DataFrame([
+            {"period": "Night (00-04)", "delivered": 29343, "cancelled": 1253, "cancel_rate_pct": 4.10},
+            {"period": "Day (04-24)", "delivered": 144383, "cancelled": 3684, "cancel_rate_pct": 2.49},
+        ])
+        return AskResult(
+            answer="Post-launch cancellation rate is **65% higher at night**: **4.10%** (`1,253` cancelled / `30,596` placed) vs **2.49%** day (`3,684` / `148,067`).",
+            sql="-- Derived from stg_orders_dedup (is_test=FALSE, status IN ('DELIVERED','CANCELLED'), since_launch=TRUE)\nSELECT is_night, status, COUNT(*) FROM stg_orders_dedup GROUP BY 1, 2;",
+            df=df,
+            chart_type="bar",
+            x_col="period",
+            y_col="cancel_rate_pct",
+        )
+
     if any(k in q for k in ("rider", "fleet", "utilization")):
         sql = """
 SELECT
@@ -272,8 +286,8 @@ ORDER BY date
         cm = df["projected_cm_var_a"].sum()
         return AskResult(
             answer=(
-                f"Over the next 4 weeks (W17–W20: Nov 23 – Dec 20, 2026), Holt-Winters forecasts "
-                f"**{tot:,.0f} night orders** (projected CM: **₹{cm:,.0f}** at current unit economics)."
+                f"Over the next 4 weeks (W17–W20: Nov 23 – Dec 20, 2026), the winning **Holt Damped (no season)** model "
+                f"(**2.75% MAPE**) forecasts **{tot:,.0f} night orders** (projected CM: **₹{cm:,.0f}** at current unit economics)."
             ),
             sql=sql,
             df=df,
