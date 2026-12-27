@@ -1031,14 +1031,14 @@ def _write_answer_table(results: dict) -> None:
     rows = [
         ("1", "Delivered orders after cleaning (all 16 weeks)", f"**{q1:,}**", "Q1", "Deduplicated on `order_id`, `is_test=FALSE`, `status='DELIVERED'`"),
         ("2", "Net GMV (GMV − refunds) by city since launch, ranked", q2_str, "Q2", "Refunds attributed via `-R` parent `order_id`"),
-        ("3", "Share of orders since launch that are night (%)", f"**{q3_val:.2f}%** ({m3['Q3'][0]['night_orders']:,} / {m3['Q3'][0]['total_orders_since_launch']:,})", "Q3", "00:00–04:00 IST on/after 28 Sep 2026"),
+        ("3", "Share of orders since launch that are night (%)", f"**{q3_val:.2f}%** ({int(m3['Q3'][0]['night_orders']):,} / {int(m3['Q3'][0]['total_orders_since_launch']):,})", "Q3", "00:00–04:00 IST on/after 28 Sep 2026"),
         ("4", "AOV (GMV) of night and day orders since launch", f"Night: **₹{q4_map['Night']:,.2f}** · Day: **₹{q4_map['Day']:,.2f}**", "Q4", "Gross GMV before refunds"),
-        ("5", "On-time % (delivered ≤ promised) night vs day", f"Night: **{_fmt_pct(q5_map['Night'])}** · Day: **{_fmt_pct(q5_map['Day'])}**", "Q5", "Promised: 10–15 min"),
+        ("5", "On-time % (delivered ≤ promised) night vs day", f"Night: **{_fmt_pct(q5_map['Night'])}** · Day: **{_fmt_pct(q5_map['Day'])}**", "Q5", "Promised: 15 min night vs 10 min day (actual avg 12.51 vs 9.12 min)"),
         ("6", "Contribution margin / order, night vs day since launch", f"Night: **₹{q6_map['Night']:,.2f}** · Day: **₹{q6_map['Day']:,.2f}**", "Q6", "Literal `cost_sheet.json` formula + full 896 store-night spine"),
         ("7", "City with most negative contribution margin / night order", f"**{q7_row['city']}** (**₹{q7_row['contribution_margin_per_order']:,.2f}**/order)", "Q7", "Full ranking: " + ", ".join(f"{r['city']} ₹{r['contribution_margin_per_order']:,.2f}" for r in m3["Q7"])),
-        ("8", "Night repeat rate (≥2 night orders since launch)", f"**{q8_row['night_repeat_rate_pct']:.2f}%** ({q8_row['repeat_night_customers']:,} / {q8_row['night_customers']:,})", "Q8", "Customers with ≥1 delivered night order"),
+        ("8", "Night repeat rate (≥2 night orders since launch)", f"**{q8_row['night_repeat_rate_pct']:.2f}%** ({int(q8_row['repeat_night_customers']):,} / {int(q8_row['night_customers']):,})", "Q8", "Customers with ≥1 delivered night order"),
         ("9", "Refund rate (refunded GMV % of GMV) night vs day", f"Night: **{_fmt_pct(q9_map['Night'])}** · Day: **{_fmt_pct(q9_map['Day'])}**", "Q9", "Joined via `-R` suffix to parent order"),
-        ("10", "Duplicate order rows removed", f"**{q10_row['duplicate_rows_removed_dedup_first']:,}** *(dedup-first)*", "Q10", f"If `is_test` removed first: {q10_row['duplicate_rows_removed_excluding_test']:,}; exact-match only: {results['m1']['dup_breakdown']['exact_match_pairs']:,}"),
+        ("10", "Duplicate order rows removed", f"**{int(q10_row['duplicate_rows_removed_dedup_first']):,}** *(dedup-first)*", "Q10", f"If `is_test` removed first: {int(q10_row['duplicate_rows_removed_excluding_test']):,}; exact-match only: {int(results['m1']['dup_breakdown']['exact_match_pairs']):,}"),
         ("11", "Raw rows with timestamps stamped in UTC", f"**{q11_val:,}**", "Q11", "All `legacy_pos` rows ending in `Z`"),
         ("12", "Night orders/assigned user (free delivery vs control) & % lift", f"Free: **{q12_map['free_delivery']:.4f}** · Ctrl: **{q12_map['control']:.4f}** · Lift: **+{q12_lift:.2f}%**", "Q12", "ITT denominator: 21,098 vs 20,902 users"),
     ]

@@ -6,14 +6,14 @@ All answers are computed on **cleaned, delivered, non-test orders** in IST (`sin
 | :---: | :--- | :--- | :--- |
 | 1 | Delivered orders after cleaning (all 16 weeks) | **316,981** | Deduplicated on `order_id`, `is_test=FALSE`, `status='DELIVERED'` |
 | 2 | Net GMV (GMV − refunds) by city since launch, ranked | #1 Bengaluru: ₹32,123,771.74, #2 Mumbai: ₹29,164,027.49, #3 Gurugram: ₹17,017,372.66, #4 Hyderabad: ₹16,815,852.52 | Refunds attributed via `-R` parent `order_id` |
-| 3 | Share of orders since launch that are night (%) | **16.89%** (29,343.0 / 173,726) | 00:00–04:00 IST on/after 28 Sep 2026 |
+| 3 | Share of orders since launch that are night (%) | **16.89%** (29,343 / 173,726) | 00:00–04:00 IST on/after 28 Sep 2026 |
 | 4 | AOV (GMV) of night and day orders since launch | Night: **₹475.08** · Day: **₹575.30** | Gross GMV before refunds |
-| 5 | On-time % (delivered ≤ promised) night vs day | Night: **80.31%** · Day: **66.58%** | Promised: 10–15 min |
+| 5 | On-time % (delivered ≤ promised) night vs day | Night: **80.31%** · Day: **66.58%** | Promised: 15 min night vs 10 min day (actual avg 12.51 vs 9.12 min) |
 | 6 | Contribution margin / order, night vs day since launch | Night: **₹-21.52** · Day: **₹97.17** | Literal `cost_sheet.json` formula + full 896 store-night spine |
 | 7 | City with most negative contribution margin / night order | **Hyderabad** (**₹-52.14**/order) | Full ranking: Hyderabad ₹-52.14, Gurugram ₹-50.65, Mumbai ₹-9.41, Bengaluru ₹-1.77 |
-| 8 | Night repeat rate (≥2 night orders since launch) | **85.72%** (7,687.0 / 8,968) | Customers with ≥1 delivered night order |
+| 8 | Night repeat rate (≥2 night orders since launch) | **85.72%** (7,687 / 8,968) | Customers with ≥1 delivered night order |
 | 9 | Refund rate (refunded GMV % of GMV) night vs day | Night: **2.72%** · Day: **1.81%** | Joined via `-R` suffix to parent order |
-| 10 | Duplicate order rows removed | **3,702** *(dedup-first)* | If `is_test` removed first: 3,685.0; exact-match only: 1,133 |
+| 10 | Duplicate order rows removed | **3,702** *(dedup-first)* | If `is_test` removed first: 3,685; exact-match only: 1,133 |
 | 11 | Raw rows with timestamps stamped in UTC | **102,224** | All `legacy_pos` rows ending in `Z` |
 | 12 | Night orders/assigned user (free delivery vs control) & % lift | Free: **0.7467** · Ctrl: **0.6501** · Lift: **+14.85%** | ITT denominator: 21,098 vs 20,902 users |
 
