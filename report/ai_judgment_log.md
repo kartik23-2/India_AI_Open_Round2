@@ -16,7 +16,7 @@ This log records exactly how AI assisted in the Zippto Night Owl analysis, how e
 2. **DuckDB SQL vs pure pandas cross-check:** `python -m pytest -v tests/test_reconciliation.py` asserts exact row-count matches and `< ₹0.01` tolerance across Q1–Q12, plus conservation of `896 × ₹2,300 = ₹20,60,800` fixed store cost.
 3. **Boundary & edge-case spot checks:** Manually inspected `2026-11-23` rows (36 rows) and pre-launch `00:00–04:00 IST` rows (1,473 rows) to confirm **0** delivered non-test orders slipped across date/launch boundaries — all were late-issued `-R` refund rows.
 4. **Experiment diagnostics:** Verified SRM (`χ² = 0.9147, p = 0.3389`), 100% treatment compliance, 6 pre-launch A/A metrics, week-by-week novelty decay, and city-level heterogeneity.
-5. **Time-series backtest:** Held out the last 14 days (W15–W16) before trusting the 28-day forecast (**3.12% MAPE**).
+5. **Time-series backtest:** Held out the last 14 days (W15–W16) before trusting the 28-day forecast (initial **3.12% MAPE**, subsequently beaten by **`Holt Damped (no season)` at 2.75% MAPE** — see Mistake #5).
 
 ## 3. Genuine Places AI Was Wrong (or Nearly Shipped an Error)
 
