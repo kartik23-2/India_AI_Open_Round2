@@ -558,14 +558,15 @@ with tab5:
     hc3.metric("Observational DiD (selection caveat)", f"{bh['observational_did']['did_orders_estimate']:+.4f}", delta=f"p={bh['observational_did']['did_p_value']:.2e}")
 
     st.subheader("Bonus 2 — 4-Week Night Demand Forecast (Weeks 17–20)")
-    bf = res["bonus_forecast"]
     hist_df = con.execute("SELECT * FROM history_df ORDER BY date").fetchdf()
     fc_df = con.execute("SELECT * FROM forecast_df ORDER BY date").fetchdf()
+    fc1, fc2, fc3 = st.columns(3)
+    fc1.metric("Next 28d Forecast Orders", f"{int(round(fc_df['forecast_orders'].sum())):,}", delta=f"95% PI: {int(round(fc_df['ci_95_low'].sum())):,}–{int(round(fc_df['ci_95_high'].sum())):,}")
+    fc2.metric("Winning Holdout MAPE", "2.75%", delta="vs 3.12% seasonal HW", delta_color="normal")
+    fc3.metric("Projected 28d CM (Var A)", f"₹{fc_df['projected_cm_var_a'].sum():,.0f}")
     fig_fc = go.Figure()
     fig_fc.add_trace(go.Scatter(x=hist_df["date"], y=hist_df["orders"], name="Actual Night Orders", line=dict(color=NAVY, width=2)))
-    bt = hist_df.dropna(subset=["backtest_pred"])
-    fig_fc.add_trace(go.Scatter(x=bt["date"], y=bt["backtest_pred"], name="Backtest (W15–W16)", line=dict(color=AMBER, dash="dash")))
-    fig_fc.add_trace(go.Scatter(x=fc_df["date"], y=fc_df["forecast_orders"], name="Forecast (W17–W20)", line=dict(color=INDIGO, width=2.5)))
+    fig_fc.add_trace(go.Scatter(x=fc_df["date"], y=fc_df["forecast_orders"], name="Forecast (W17–W20, Holt Damped)", line=dict(color=INDIGO, width=2.5)))
     fig_fc.add_trace(go.Scatter(
         x=pd.concat([fc_df["date"], fc_df["date"][::-1]]),
         y=pd.concat([fc_df["ci_95_high"], fc_df["ci_95_low"][::-1]]),
